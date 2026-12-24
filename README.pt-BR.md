@@ -5,7 +5,15 @@
 ![Bash](https://img.shields.io/badge/Linux-Bash-4EAA25?style=flat-square&logo=gnu-bash&logoColor=white)
 ![ETL](https://img.shields.io/badge/Dados-CSV%20%2F%20ETL-1F6FEB?style=flat-square)
 
-> Pipeline em Linux/Bash para inspeção, normalização segura de vírgula decimal (em CSVs separados por `;`, comuns em exportações do Excel no Brasil/Europa) e agregação em lote com ferramentas Unix nativas (`head`, `tr`, `wc`, `grep`, `cut`, `sed`, `awk`).
+> Inspeção de CSV e processamento em lote com Linux/Bash e ferramentas Unix. A normalização opcional de vírgula decimal usa uma heurística de texto para arquivos simples separados por ponto e vírgula; não é um parser CSV geral.
+
+## Escopo e limitações
+
+`csv_summary.sh` processa linhas, não registros CSV: conta quebras de linha e estima colunas pelos delimitadores da primeira linha. Delimitadores entre aspas e campos com múltiplas linhas não são tratados como registros CSV.
+
+A normalização substitui padrões dígito-vírgula-dígito em qualquer lugar, inclusive em texto entre aspas. Ela recusa delimitador vírgula e a mesma entrada/saída, mas sobrescreve outro arquivo de saída existente. Revise o resultado e mantenha uma cópia; use uma ferramenta que entenda CSV para arquivos complexos.
+
+Execute as verificações com `bash tests/test_csv_summary.sh`. O workflow do GitHub Actions as executa em pushes e pull requests.
 
 ## Quick Start (Roda Direto)
 
@@ -15,7 +23,7 @@ chmod +x csv_summary.sh
 # 1. Inspecionar o arquivo de exemplo
 ./csv_summary.sh sample_data/demo_semicolon.csv --delimiter ';'
 
-# 2. Normalizar vírgulas decimais -> pontos com segurança
+# 2. Normalizar vírgulas decimais -> pontos com heurística de texto
 ./csv_summary.sh sample_data/demo_semicolon.csv --delimiter ';' --normalize sample_data/demo_clean.csv
 ```
 
