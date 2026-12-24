@@ -62,6 +62,11 @@ if [[ "$NORMALIZE" == true ]]; then
     echo "Error: refusing to convert decimal commas inside a comma-delimited CSV (would corrupt delimiters). Pass --delimiter ';' for semicolon-delimited exports." >&2
     exit 1
   fi
+  if [[ "$INPUT_CSV" -ef "$OUTPUT_CSV" ]]; then
+    echo "Error: input and output must be different files" >&2
+    exit 1
+  fi
+  
   sed -E 's/([0-9]),([0-9])/\1.\2/g' "$INPUT_CSV" > "$OUTPUT_CSV"
   echo "Normalized decimal commas -> $OUTPUT_CSV"
 fi
