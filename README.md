@@ -5,7 +5,15 @@
 ![Bash](https://img.shields.io/badge/Linux-Bash-4EAA25?style=flat-square&logo=gnu-bash&logoColor=white)
 ![ETL](https://img.shields.io/badge/Data-CSV%20%2F%20ETL-1F6FEB?style=flat-square)
 
-> Automated Linux/Bash data cleaning, inspection, and batch aggregation pipeline built with standard Unix tools (`head`, `tr`, `wc`, `grep`, `cut`, `sed`, `awk`). Safely normalizes **Brazilian/European semicolon-delimited (`;`) decimal commas** without corrupting comma-delimited CSVs.
+> Linux/Bash CSV inspection and batch processing with standard Unix tools. Optional decimal-comma normalization uses a text heuristic for simple semicolon-delimited files; it is not a general CSV parser.
+
+## Scope and limitations
+
+`csv_summary.sh` is line-oriented, not a CSV parser: line counts are newline counts, and columns are counted from delimiters in the first line. Quoted delimiters and multiline fields are not handled as CSV records.
+
+Normalization replaces digit-comma-digit patterns everywhere, including quoted text. It rejects a comma delimiter and the same input/output file, but overwrites a different existing output file. Review the result and keep a backup; use a CSV-aware tool for complex CSVs.
+
+Run the regression checks with `bash tests/test_csv_summary.sh`. The GitHub Actions workflow runs them on pushes and pull requests.
 
 ## Quick Start (Runnable Out of the Box)
 
@@ -15,7 +23,7 @@ chmod +x csv_summary.sh
 # 1. Inspect the included sample CSV
 ./csv_summary.sh sample_data/demo_semicolon.csv --delimiter ';'
 
-# 2. Safely normalize decimal commas -> dots (refuses to run on ',' delimiter)
+# 2. Heuristically normalize decimal commas -> dots (refuses to run on ',' delimiter)
 ./csv_summary.sh sample_data/demo_semicolon.csv --delimiter ';' --normalize sample_data/demo_clean.csv
 ```
 
